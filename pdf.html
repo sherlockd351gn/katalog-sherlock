@@ -7,6 +7,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
   * { box-sizing: border-box; }
   body {
     font-family: Arial, sans-serif;
@@ -46,22 +51,24 @@
   .btn-print { background: #00a651; }
   .btn-print:hover { background: #008540; }
 
-  /* CONTAINER LEMBAR CETAK A4 */
- .a4-page {
-  width: 210mm;
-  height: 296mm; /* Gunakan height tetap, bukan min-height */
-  padding: 8mm 8mm 6mm 8mm;
-  background: #fff;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  page-break-after: always;
-}
-.a4-page:last-child {
-  page-break-after: auto;
-}
+  .a4-page {
+    width: 210mm;
+    height: 296mm;
+    padding: 8mm 8mm 6mm 8mm;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .a4-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
 
   .header { padding-bottom: 6px; border-bottom: 2px solid #111; margin-bottom: 8px; }
   .header h1 { margin: 0; font-size: 22px; font-weight: 800; text-transform: uppercase; }
@@ -116,9 +123,9 @@
   .fax { text-align: right; }
 
   @media print {
-    body { background: none; padding: 0; }
+    body { background: none; padding: 0; gap: 0; }
     .print-actions-container { display: none !important; }
-    .a4-page { box-shadow: none; margin: 0; width: 100%; min-height: 297mm; }
+    .a4-page { box-shadow: none; margin: 0; width: 210mm; height: 296mm; }
   }
 </style>
 </head>
@@ -142,10 +149,10 @@
   const activeRegion = urlParams.get('region') || 'Jabodetabek';
   const filterPage = urlParams.get('page');
 
-  function getOptimizedImageUrl(originalUrl) {
-  if (!originalUrl || typeof originalUrl !== 'string') return '';
-  return originalUrl.trim();
-}
+  function getImageUrl(originalUrl) {
+    if (!originalUrl || typeof originalUrl !== 'string') return '';
+    return originalUrl.trim();
+  }
 
   function formatRp(val) {
     if (!val) return 'Rp 0';
@@ -248,12 +255,12 @@
           </tr>`;
         });
 
-        const optPhoto = getOptimizedImageUrl(prod.photo, 350);
-        const optBrand = getOptimizedImageUrl(prod.brand, 180);
+        const photoUrl = getImageUrl(prod.photo);
+        const brandUrl = getImageUrl(prod.brand);
 
-        const photoEl = optPhoto ? `<img src="${optPhoto}" alt="Foto">` : '<div style="color:#aaa;font-size:10px;">FOTO PRODUK</div>';
-        const brandEl = (optBrand && optBrand.startsWith('http')) 
-          ? `<img src="${optBrand}" alt="Brand">` 
+        const photoEl = (photoUrl && photoUrl.startsWith('http')) ? `<img src="${photoUrl}" alt="Foto">` : '<div style="color:#aaa;font-size:10px;">FOTO PRODUK</div>';
+        const brandEl = (brandUrl && brandUrl.startsWith('http')) 
+          ? `<img src="${brandUrl}" alt="Brand">` 
           : `◈ ${prod.brand || 'SHERLOCK'}<small>British Standard Tools</small>`;
 
         sectionsHTML += `
@@ -304,11 +311,10 @@
   }
 
   function handleShareToToko() {
-    const savedUser = localStorage.getItem('sherlock_user');
-    const salesName = savedUser ? JSON.parse(savedUser).name : 'Sales';
-    const shareUrl = `${window.location.origin}/index.html?access=guest&sales=${encodeURIComponent(salesName)}®ion=${encodeURIComponent(activeRegion)}`;
+    const shareUrl = `${window.location.origin}/index.html?access=guest&region=${encodeURIComponent(activeRegion)}`;
     navigator.clipboard.writeText(shareUrl);
-    alert(`Link Katalog berhasil disalin!\nURL: ${shareUrl}`);
+    alert(`Link Katalog berhasil disalin!
+URL: ${shareUrl}`);
   }
 
   loadPdfCatalog();

@@ -7,6 +7,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
   * { box-sizing: border-box; }
   body {
     font-family: Arial, sans-serif;
@@ -47,20 +52,24 @@
   .btn-print:hover { background: #008540; }
 
   .a4-page {
-  width: 210mm;
-  height: 296mm; /* Gunakan height tetap, bukan min-height */
-  padding: 8mm 8mm 6mm 8mm;
-  background: #fff;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  page-break-after: always;
-}
-.a4-page:last-child {
-  page-break-after: auto;
-}
+    width: 210mm;
+    height: 296mm;
+    padding: 8mm 8mm 6mm 8mm;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .a4-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
   .header { padding-bottom: 6px; border-bottom: 2px solid #111; margin-bottom: 8px; }
   .header h1 { margin: 0; font-size: 22px; font-weight: 800; text-transform: uppercase; }
   .header .subtitle { margin-top: 3px; font-size: 11px; font-style: italic; font-weight: bold; color: #333; }
@@ -99,8 +108,10 @@
   th, td { border: 1px solid #111; padding: 3px 2px; text-align: center; vertical-align: middle; }
   th { background: #a6a6a6 !important; color: #000 !important; font-weight: 800; }
   th.price-head { background: #2522db !important; color: #fff !important; }
+  th.online-head { background: #00a651 !important; color: #fff !important; }
   td { font-weight: 700; }
   td.price-cell { color: #2522db !important; text-align: right; }
+  td.online-cell { color: #00a651 !important; text-align: right; }
   
   .footer { 
     height: 38px; background: #ffc400 !important; margin-top: 10px; 
@@ -112,9 +123,9 @@
   .fax { text-align: right; }
 
   @media print {
-    body { background: none; padding: 0; }
+    body { background: none; padding: 0; gap: 0; }
     .print-actions-container { display: none !important; }
-    .a4-page { box-shadow: none; margin: 0; width: 100%; min-height: 297mm; }
+    .a4-page { box-shadow: none; margin: 0; width: 210mm; height: 296mm; }
   }
 </style>
 </head>
@@ -138,7 +149,7 @@
   const activeRegion = urlParams.get('region') || 'Jabodetabek';
   const filterPage = urlParams.get('page');
 
-  function getOptimizedImageUrl(originalUrl) {
+  function getImageUrl(originalUrl) {
     if (!originalUrl || typeof originalUrl !== 'string') return '';
     return originalUrl.trim();
   }
@@ -214,7 +225,8 @@
         sku: row['SKU'] || '',
         type: row['Type'] || '',
         size: row['Size'] || '',
-        price: formatRp(row[`Harga ${activeRegion}`])
+        price: formatRp(row[`Harga ${activeRegion}`]),
+        
       });
     });
 
@@ -239,15 +251,16 @@
             <td>${it.type}</td>
             <td>${it.size}</td>
             <td class="price-cell">${it.price}</td>
+            
           </tr>`;
         });
 
-        const optPhoto = getOptimizedImageUrl(prod.photo);
-        const optBrand = getOptimizedImageUrl(prod.brand);
+        const photoUrl = getImageUrl(prod.photo);
+        const brandUrl = getImageUrl(prod.brand);
 
-        const photoEl = (optPhoto && optPhoto.startsWith('http')) ? `<img src="${optPhoto}" alt="Foto">` : '<div style="color:#aaa;font-size:10px;">FOTO PRODUK</div>';
-        const brandEl = (optBrand && optBrand.startsWith('http')) 
-          ? `<img src="${optBrand}" alt="Brand">` 
+        const photoEl = (photoUrl && photoUrl.startsWith('http')) ? `<img src="${photoUrl}" alt="Foto">` : '<div style="color:#aaa;font-size:10px;">FOTO PRODUK</div>';
+        const brandEl = (brandUrl && brandUrl.startsWith('http')) 
+          ? `<img src="${brandUrl}" alt="Brand">` 
           : `◈ ${prod.brand || 'SHERLOCK'}<small>British Standard Tools</small>`;
 
         sectionsHTML += `
@@ -297,9 +310,10 @@
   }
 
   function handleShareToToko() {
-    const shareUrl = `${window.location.origin}/index.html?access=guest®ion=${encodeURIComponent(activeRegion)}&online=false`;
+    const shareUrl = `${window.location.origin}/index.html?access=guest&region=${encodeURIComponent(activeRegion)}&online=false`;
     navigator.clipboard.writeText(shareUrl);
-    alert(`Link Katalog berhasil disalin!\nURL: ${shareUrl}`);
+    alert(`Link Katalog berhasil disalin!
+URL: ${shareUrl}`);
   }
 
   loadPdfCatalog();

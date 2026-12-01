@@ -166,6 +166,8 @@
 
   var parsedCSVData = [];
 
+
+
   function openModal(id) {
     document.getElementById(id).style.display = 'flex';
     if (id === 'modalFoto') loadEmptyTitles();
@@ -287,6 +289,11 @@
   function refreshCatalogFrame() {
     const iframe = document.getElementById('catalogIframe');
     iframe.src = iframe.src;
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('sherlock_user');
+    window.location.href = 'login.html';
   }
 
 </script>

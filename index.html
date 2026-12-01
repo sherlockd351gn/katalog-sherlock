@@ -608,7 +608,6 @@
   const showOnlineParam = urlParams.get('online');
 
   function initCatalog() {
-    // Tampilkan tombol Bagikan ke Toko secara langsung tanpa login
     const btnShare = document.getElementById('btnShareToko');
     if (btnShare && urlParams.get('access') !== 'guest') {
       btnShare.style.display = 'inline-block';
@@ -619,8 +618,6 @@
     const selectEl = document.getElementById('regionSelect');
     if (selectEl) {
       selectEl.value = activeRegion;
-
-      // Kunci wilayah hanya jika dibuka dari link share khusus toko (?access=guest)
       if (urlParams.get('access') === 'guest') {
         selectEl.disabled = true;
       } else {
@@ -630,6 +627,7 @@
 
     fetchCatalogFromSupabase(activeRegion);
   }
+
   async function fetchCatalogFromSupabase(activeRegion) {
     try {
       let allData = [];
