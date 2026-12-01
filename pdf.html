@@ -13,9 +13,12 @@
     background: #525659;
     margin: 0;
     padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
   }
 
-  /* BAR AKSI DI KANAN ATAS */
   .print-actions-container {
     position: fixed;
     top: 20px;
@@ -43,61 +46,44 @@
   .btn-print { background: #00a651; }
   .btn-print:hover { background: #008540; }
 
-  /* CONTAINER LEMBAR A4 */
+  /* CONTAINER LEMBAR CETAK A4 */
   .a4-page {
     width: 210mm;
-    min-height: 297mm;
-    padding: 15mm;
-    margin: 0 auto 20px auto;
+    min-height: 292mm;
+    padding: 8mm 8mm 6mm 8mm;
     background: #fff;
     box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+    break-after: page;
   }
 
-  @media print {
-    body { background: none; padding: 0; }
-    .print-actions-container { display: none !important; }
-    .a4-page { box-shadow: none; margin: 0; width: 100%; }
-  }
-</style>
-</head>
-<body>
-
-<!-- TOMBOL AKSI KANAN ATAS -->
-<div class="print-actions-container">
-  <button onclick="handleShareToToko()" class="btn-action btn-share">🔗 Bagikan ke Toko</button>
-  <button onclick="window.print()" class="btn-action btn-print">🖨️ Cetak / Simpan PDF</button>
-</div>
-
-<!-- CONTAINER HALAMAN A4 -->
-<div class="a4-page">
-  <h2 id="pdfTitle" style="text-transform: uppercase;">PERLENGKAPAN KEAMANAN</h2>
-  <p id="pdfSubtitle" style="font-size: 12px; color: #555; font-style: italic;">Harga Area Jabodetabek 2026</p>
-  <hr style="border: 1px solid #111; margin-bottom: 20px;">
+  .header { padding-bottom: 6px; border-bottom: 2px solid #111; margin-bottom: 8px; }
+  .header h1 { margin: 0; font-size: 22px; font-weight: 800; text-transform: uppercase; }
+  .header .subtitle { margin-top: 3px; font-size: 11px; font-style: italic; font-weight: bold; color: #333; }
   
-  <p style="text-align: center; color: #888; margin-top: 100px;">[ Konten Lengkap Katalog A4 Tampil Di Sini ]</p>
-</div>
-
-<script>
-  function initPdfView() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const region = urlParams.get('region') || 'Jabodetabek';
-    document.getElementById('pdfSubtitle').innerText = `Harga Area ${region} 2026`;
+  .content { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
+  .section { display: grid; grid-template-columns: 48px 1fr; gap: 8px; }
+  
+  .side-label { display: flex; flex-direction: column; }
+  .side-label .tag { 
+    background: #ffc400 !important; color: #111 !important;
+    min-height: 38px; display: flex; justify-content: center; align-items: center; 
+    font-size: 8.5px; font-weight: 800; text-align: center; padding: 2px; text-transform: uppercase; 
   }
-
-  function handleShareToToko() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentRegion = urlParams.get('region') || 'Jabodetabek';
-    
-    const savedUser = localStorage.getItem('sherlock_user');
-    const salesName = savedUser ? JSON.parse(savedUser).name : 'Sales';
-
-    const shareUrl = `${window.location.origin}/index.html?access=guest&sales=${encodeURIComponent(salesName)}&region=${encodeURIComponent(currentRegion)}`;
-
-    navigator.clipboard.writeText(shareUrl);
-    alert(`Link Katalog berhasil disalin!\n\nSales: ${salesName}\nWilayah: ${currentRegion}\n\nURL: ${shareUrl}\n\nSilakan kirimkan link ini ke WhatsApp Toko!`);
+  .side-label .vertical { 
+    flex: 1; background: #fff3cc !important; color: #111 !important;
+    writing-mode: vertical-rl; text-orientation: mixed; display: flex; 
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 800; 
+    letter-spacing: 1px; text-align: center; text-transform: uppercase; padding: 6px 0;
   }
-
-  initPdfView();
-</script>
-</body>
-</html>
+  
+  .product-panel { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: auto 1fr; gap: 8px; }
+  .card-brand { padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 14px; font-weight: 800; }
+  .card-brand img { max-width: 100%; max-height: 45px; object-fit: contain; }
+  .card-brand small { display: block; font-size: 7.5px; font-weight: 700; margin-top: 1px; }
+  
+  .card-title { padding: 2px 0; display: flex; align-items: center; }
+  .card-title
