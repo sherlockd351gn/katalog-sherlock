@@ -139,16 +139,10 @@
   const activeRegion = urlParams.get('region') || 'Jabodetabek';
   const filterPage = urlParams.get('page');
 
-  function getOptimizedImageUrl(originalUrl, targetWidth = 350) {
-    if (!originalUrl || typeof originalUrl !== 'string') return '';
-    if (originalUrl.includes('supabase.co/storage/v1/object/public/')) {
-      return originalUrl.replace(
-        '/storage/v1/object/public/',
-        '/storage/v1/render/image/public/'
-      ) + `?width=${targetWidth}&quality=70&format=webp`;
-    }
-    return originalUrl;
-  }
+  function getOptimizedImageUrl(originalUrl) {
+  if (!originalUrl || typeof originalUrl !== 'string') return '';
+  return originalUrl.trim();
+}
 
   function formatRp(val) {
     if (!val) return 'Rp 0';
