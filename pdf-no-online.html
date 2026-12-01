@@ -47,18 +47,20 @@
   .btn-print:hover { background: #008540; }
 
   .a4-page {
-    width: 210mm;
-    min-height: 292mm;
-    padding: 8mm 8mm 6mm 8mm;
-    background: #fff;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    page-break-after: always;
-    break-after: page;
-  }
-
+  width: 210mm;
+  height: 296mm; /* Gunakan height tetap, bukan min-height */
+  padding: 8mm 8mm 6mm 8mm;
+  background: #fff;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  page-break-after: always;
+}
+.a4-page:last-child {
+  page-break-after: auto;
+}
   .header { padding-bottom: 6px; border-bottom: 2px solid #111; margin-bottom: 8px; }
   .header h1 { margin: 0; font-size: 22px; font-weight: 800; text-transform: uppercase; }
   .header .subtitle { margin-top: 3px; font-size: 11px; font-style: italic; font-weight: bold; color: #333; }
