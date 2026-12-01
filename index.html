@@ -608,36 +608,28 @@
   const showOnlineParam = urlParams.get('online');
 
   function initCatalog() {
-    const savedUser = localStorage.getItem('sherlock_user');
-    if (savedUser) {
-      try {
-        currentUser = JSON.parse(savedUser);
-        document.getElementById('btnShareToko').style.display = 'inline-block';
-        document.getElementById('btnLogoutSales').style.display = 'inline-block';
-      } catch (e) {}
+    // Tampilkan tombol Bagikan ke Toko secara langsung tanpa login
+    const btnShare = document.getElementById('btnShareToko');
+    if (btnShare && urlParams.get('access') !== 'guest') {
+      btnShare.style.display = 'inline-block';
     }
 
-    let activeRegion = regionParam || (currentUser ? currentUser.region : 'Jabodetabek') || 'Jabodetabek';
+    let activeRegion = regionParam || 'Jabodetabek';
     
     const selectEl = document.getElementById('regionSelect');
     if (selectEl) {
       selectEl.value = activeRegion;
 
-      // ATURAN PENGUNCIAN WILAYAH:
+      // Kunci wilayah hanya jika dibuka dari link share khusus toko (?access=guest)
       if (urlParams.get('access') === 'guest') {
         selectEl.disabled = true;
-      } 
-      else if (currentUser && currentUser.role === 'sales' && currentUser.region && currentUser.region !== 'All') {
-        selectEl.disabled = true;
-      } 
-      else {
+      } else {
         selectEl.disabled = false;
       }
     }
 
     fetchCatalogFromSupabase(activeRegion);
   }
-
   async function fetchCatalogFromSupabase(activeRegion) {
     try {
       let allData = [];
