@@ -116,7 +116,6 @@
   <div class="admin-menu-btns">
     <button class="btn-admin btn-yellow" onclick="openModal('modalCSV')">📊 Upload CSV Produk</button>
     <button class="btn-admin btn-green" onclick="openModal('modalFoto')">📸 Upload Foto Card</button>
-    <button class="btn-admin btn-red" onclick="handleLogout()">🚪 Logout</button>
   </div>
 </div>
 
@@ -166,19 +165,6 @@
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var parsedCSVData = [];
-
-  function checkAdminAuth() {
-    const savedUser = localStorage.getItem('sherlock_user');
-    if (!savedUser) {
-      window.location.href = 'login.html';
-      return;
-    }
-    const user = JSON.parse(savedUser);
-    if (user.role !== 'admin') {
-      alert('Akses Ditolak! Halaman ini khusus Admin.');
-      window.location.href = 'index.html';
-    }
-  }
 
   function openModal(id) {
     document.getElementById(id).style.display = 'flex';
@@ -303,12 +289,6 @@
     iframe.src = iframe.src;
   }
 
-  function handleLogout() {
-    localStorage.removeItem('sherlock_user');
-    window.location.href = 'login.html';
-  }
-
-  checkAdminAuth();
 </script>
 </body>
 </html>
